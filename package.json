@@ -1,11 +1,11 @@
 {
   "name": "obz-tizenbrew",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Blocks popups, popunders and click-hijack overlays, with a remote-driven cursor.",
   "packageType": "mods",
   "appName": "OBZ TV",
   "websiteURL": "https://wmovies.cc/home/",
-  "main": "mod.js",
+  "main": "obz.js",
   "evaluateScriptOnDocumentStart": false,
   "keys": []
 }
