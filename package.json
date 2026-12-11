@@ -1,6 +1,6 @@
 {
   "name": "obz-tizenbrew",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Blocks popups, popunders and click-hijack overlays, with a remote-driven cursor.",
   "packageType": "mods",
   "appName": "OBZ TV",

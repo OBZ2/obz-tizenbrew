@@ -76,6 +76,14 @@
       return;
     }
     if (el.tagName === "VIDEO") { el.paused ? el.play() : el.pause(); return; }
+    // wmovies play and server buttons: open the player's address directly, without a click.
+    const choice = el.closest("#play, .server");
+    if (choice && window.Servers) {
+      const server = choice.id === "play" ? document.querySelector(".server.active") : choice;
+      const name = /\((\w+)\)/.exec((server && server.getAttribute("onclick")) || "");
+      const url = name && window.Servers[name[1]];
+      if (url && !isBlocked(url)) { location.assign(url); return; }
+    }
     // Follow links ourselves: no click event means ad scripts have nothing to hijack.
     const link = el.closest("a[href]");
     const href = link && link.getAttribute("href");
