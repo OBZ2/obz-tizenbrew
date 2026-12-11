@@ -67,6 +67,12 @@
     dot.style.top = y + "px";
   };
 
+  // Search by address, so no click or submit event reaches ad scripts.
+  const search = (input) => {
+    const term = input && input.value.trim();
+    if (term) location.assign("https://wmovies.cc/?s=" + encodeURIComponent(term));
+  };
+
   const click = () => {
     const el = document.elementFromPoint(x, y);
     if (!el) return;
@@ -91,7 +97,11 @@
       if (!isBlocked(link.href)) location.assign(link.href);
       return;
     }
-    if (el.matches("input, textarea")) el.focus();
+    // Search box: only open the keyboard. Search button: go straight to the results.
+    if (el.matches("input, textarea")) { el.focus(); return; }
+    const form = el.closest("form");
+    const box = form && form.querySelector('input[name="s"]');
+    if (box && el.closest("button")) { search(box); return; }
     const opts = { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y };
     el.dispatchEvent(new MouseEvent("mousedown", opts));
     el.dispatchEvent(new MouseEvent("mouseup", opts));
@@ -99,6 +109,14 @@
   };
 
   addEventListener("keydown", (e) => {
+    // 65376 is the "Done" key on the TV's on-screen keyboard.
+    const typed = document.activeElement;
+    if (e.keyCode === 65376 && typed && typed.name === "s") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      search(typed);
+      return;
+    }
     const step = e.repeat ? 60 : 30;
     const move = { 37: [-step, 0], 38: [0, -step], 39: [step, 0], 40: [0, step] }[e.keyCode];
     if (move) {
