@@ -35,7 +35,8 @@
   }, true);
 
   // 3. Leave blocked pages straight away.
-  if (window === top && isBlocked(location.href)) history.back();
+  const isAdSearch = /(^|\.)google\./.test(location.hostname) && location.pathname === "/search";
+  if (window === top && (isBlocked(location.href) || isAdSearch)) history.back();
 
   // 4. Hide ad elements and remove invisible full-screen overlays.
   const isOverlay = (el) => {
@@ -75,6 +76,13 @@
       return;
     }
     if (el.tagName === "VIDEO") { el.paused ? el.play() : el.pause(); return; }
+    // Follow links ourselves: no click event means ad scripts have nothing to hijack.
+    const link = el.closest("a[href]");
+    const href = link && link.getAttribute("href");
+    if (href && !href.startsWith("#") && /^https?:$/.test(link.protocol)) {
+      if (!isBlocked(link.href)) location.assign(link.href);
+      return;
+    }
     if (el.matches("input, textarea")) el.focus();
     const opts = { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y };
     el.dispatchEvent(new MouseEvent("mousedown", opts));
